@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { ErrorBanner } from "../components/ErrorBanner";
@@ -34,32 +34,31 @@ export function AccountPage() {
     setEmail(firstDefined(asString(user.email)) ?? "");
   }, [user, navigate]);
 
-  async function loadBookings() {
+  const loadBookings = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
       const result = await api.listBookings();
       setBookings(result.bookings ?? result ?? []);
-    } catch (e) {
-      setError(e);
+    } catch (error) {
+      setError(error);
     } finally {
       setIsLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     if (!user) return;
     loadBookings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  }, [user, loadBookings]);
 
   async function updateProfile() {
     try {
       setError(null);
       await api.updateMe({ fullName, email });
       await refreshMe();
-    } catch (e) {
-      setError(e);
+    } catch (error) {
+      setError(error);
     }
   }
 
@@ -68,8 +67,8 @@ export function AccountPage() {
       setError(null);
       await api.cancelBooking(bookingId);
       await loadBookings();
-    } catch (e) {
-      setError(e);
+    } catch (error) {
+      setError(error);
     }
   }
 
@@ -80,8 +79,8 @@ export function AccountPage() {
       await api.deleteMe();
       logout();
       navigate("/events");
-    } catch (e) {
-      setError(e);
+    } catch (error) {
+      setError(error);
     }
   }
 
@@ -90,22 +89,22 @@ export function AccountPage() {
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="text-2xl font-bold text-white">Account</div>
-        <div className="mt-2 text-sm text-slate-300">Manage your profile and bookings.</div>
+        <div className="text-2xl font-bold text-slate-900">Account</div>
+        <div className="mt-2 text-sm text-slate-600">Manage your profile and bookings.</div>
       </div>
 
       {hasError && <ErrorBanner error={error} />}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="card space-y-3">
-          <div className="text-lg font-semibold text-white">Profile</div>
+          <div className="text-lg font-semibold text-slate-900">Profile</div>
           <div>
-            <label className="text-xs text-slate-300">Full name</label>
-            <input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            <label className="text-xs text-slate-600">Full name</label>
+            <input value={fullName} onChange={(event) => setFullName(event.target.value)} />
           </div>
           <div>
-            <label className="text-xs text-slate-300">Email</label>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label className="text-xs text-slate-600">Email</label>
+            <input value={email} onChange={(event) => setEmail(event.target.value)} />
           </div>
           <div className="flex gap-2">
             <button className="primary" onClick={updateProfile}>Save</button>
@@ -114,15 +113,15 @@ export function AccountPage() {
         </div>
 
         <div className="card">
-          <div className="text-lg font-semibold text-white">Bookings</div>
-          <div className="mt-2 text-sm text-slate-300">Cancel is allowed only if event is more than 24 hours away.</div>
+          <div className="text-lg font-semibold text-slate-900">Bookings</div>
+          <div className="mt-2 text-sm text-slate-600">Cancel is allowed only if event is more than 24 hours away.</div>
 
           {isLoading && <div className="mt-3"><Loading label="Loading bookings..." /></div>}
 
           {!isLoading && bookings && (
             <div className="mt-4 space-y-3">
               {bookings.length === 0 ? (
-                <div className="text-slate-300">No bookings found.</div>
+                <div className="text-slate-600">No bookings found.</div>
               ) : (
                 bookings.map((booking) => {
                   const id = firstDefined(asString(booking.id), asString(booking.bookingId)) ?? "";
@@ -133,11 +132,11 @@ export function AccountPage() {
                   const canCancel = status !== "CANCELLED" && canCancelBooking(startsAt);
 
                   return (
-                    <div key={id} className="border border-slate-800 rounded-xl p-4">
+                    <div key={id} className="border border-slate-200 rounded-xl p-4">
                       <div className="flex flex-col md:flex-row md:items-center gap-3">
                         <div className="flex-1">
-                          <div className="font-semibold text-white">{eventTitle}</div>
-                          <div className="text-sm text-slate-300 mt-1">{formatDateTime(startsAt)}</div>
+                          <div className="font-semibold text-slate-900">{eventTitle}</div>
+                          <div className="text-sm text-slate-600 mt-1">{formatDateTime(startsAt)}</div>
                           <div className="mt-2 flex flex-wrap gap-2">
                             <span className="badge">{status}</span>
                             {total !== undefined && <span className="badge">{formatMoneyCents(total)}</span>}

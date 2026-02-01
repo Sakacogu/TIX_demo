@@ -2,19 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root { color-scheme: light; }
 
-a { @apply text-sky-300 hover:text-sky-200; }
+@layer base {
+  html, body { @apply text-slate-900; }
+  body { @apply min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-emerald-50; }
+}
+
+a { @apply text-sky-700 hover:text-sky-600; }
 
 input, select, textarea {
-  @apply bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-sky-500;
+  @apply w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-sky-400;
 }
 
 button { @apply rounded-lg px-4 py-2 font-medium; }
 
 button.primary { @apply bg-sky-600 hover:bg-sky-500 text-white; }
-button.secondary { @apply bg-slate-800 hover:bg-slate-700 text-slate-100; }
+button.secondary { @apply bg-white hover:bg-slate-50 text-slate-900 border border-slate-300; }
 button.danger { @apply bg-rose-600 hover:bg-rose-500 text-white; }
 
-.card { @apply bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow; }
-.badge { @apply inline-flex items-center rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-200 border border-slate-700; }
+.card { @apply bg-white border border-slate-200 rounded-2xl p-5 shadow-sm; }
+.badge { @apply inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 border border-slate-200; }

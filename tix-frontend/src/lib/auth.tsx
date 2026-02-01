@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { clearToken, getToken, setToken } from "./storage";
 
@@ -18,7 +18,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  async function refreshMe() {
+  const refreshMe = useCallback(async () => {
     if (!getToken()) {
       setUser(null);
       return;
@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setTokenState(null);
       setUser(null);
     }
-  }
+  }, []);
 
   async function login(email: string, password: string) {
     const result = await api.login({ email, password });
@@ -52,8 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await refreshMe();
       setIsLoading(false);
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refreshMe]);
 
   const value = useMemo<AuthState>(
     () => ({ token, user, isLoading, login, logout, refreshMe }),

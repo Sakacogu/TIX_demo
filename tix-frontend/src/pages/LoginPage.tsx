@@ -29,8 +29,8 @@ export function LoginPage() {
   return (
     <div className="max-w-md mx-auto space-y-4">
       <div className="card">
-        <div className="text-2xl font-bold text-white">Login</div>
-        <div className="mt-2 text-sm text-slate-300">
+        <div className="text-2xl font-bold text-slate-900">Login</div>
+        <div className="mt-2 text-sm text-slate-600">
           Use the seeded user by default, or create a new account in Register.
         </div>
       </div>
@@ -39,17 +39,17 @@ export function LoginPage() {
 
       <form onSubmit={onSubmit} className="card space-y-3">
         <div>
-          <label className="text-xs text-slate-300">Email</label>
+          <label className="text-xs text-slate-600">Email</label>
           <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         </div>
         <div>
-          <label className="text-xs text-slate-300">Password</label>
+          <label className="text-xs text-slate-600">Password</label>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <button className="primary w-full" disabled={isSubmitting}>
           {isSubmitting ? "Logging in..." : "Login"}
         </button>
-        <div className="text-sm text-slate-300">
+        <div className="text-sm text-slate-600">
           No account? <Link to="/register">Register</Link>
         </div>
       </form>

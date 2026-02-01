@@ -68,7 +68,7 @@ export function EventDetailsPage() {
       setIsBuying(true);
       const result = await api.createBooking({ eventId, items, paymentToken: "ok" });
       const bookingId = result?.booking?.id ?? result?.id;
-      setPurchaseMessage(`✅ Booking confirmed${bookingId ? ` (ID: ${bookingId})` : ""}`);
+      setPurchaseMessage("✅ Booking confirmed");
       setQuantities({});
     } catch (e: any) {
       setError(e);
@@ -95,8 +95,8 @@ export function EventDetailsPage() {
     return (
       <div className="space-y-6">
         <div className="card">
-          <div className="text-lg font-semibold text-white">Event not found</div>
-          <div className="mt-2 text-slate-300">This event does not exist or is no longer available.</div>
+          <div className="text-lg font-semibold text-slate-900">Event not found</div>
+          <div className="mt-2 text-slate-600">This event does not exist or is no longer available.</div>
           <div className="mt-4">
             <Link to="/events" className="secondary inline-flex items-center justify-center">
               Back to events
@@ -114,14 +114,14 @@ export function EventDetailsPage() {
           <Link to="/events">← Back to events</Link>
         </div>
 
-        <div className="mt-2 text-2xl font-bold text-white">{title}</div>
+        <div className="mt-2 text-2xl font-bold text-slate-900">{title}</div>
         <div className="mt-2 flex flex-wrap gap-2">
           <span className="badge">🗓 {formatDateTime(startsAt)}</span>
           <span className="badge">📍 {venueName}</span>
           {categoryName && <span className="badge">🏷 {categoryName}</span>}
         </div>
 
-        {description && <p className="mt-4 text-slate-200 leading-relaxed">{description}</p>}
+        {description && <p className="mt-4 text-slate-700 leading-relaxed">{description}</p>}
       </div>
 
       {hasError && <ErrorBanner error={error} />}
@@ -129,10 +129,10 @@ export function EventDetailsPage() {
 
       {!isLoading && !hasError && (
         <div className="card">
-          <div className="text-lg font-semibold text-white">Tickets</div>
+          <div className="text-lg font-semibold text-slate-900">Tickets</div>
           <div className="mt-3 space-y-3">
             {ticketTypes.length === 0 ? (
-              <div className="text-slate-300">No ticket types found for this event.</div>
+              <div className="text-slate-600">No ticket types found for this event.</div>
             ) : (
               ticketTypes.map((tt: any) => {
                 const id = firstDefined(asString(tt.id), asString(tt.ticketTypeId)) ?? "";
@@ -141,10 +141,10 @@ export function EventDetailsPage() {
                 const remaining = firstDefined(asNumber(tt.remainingQuantity), asNumber(tt.remaining_quantity));
 
                 return (
-                  <div key={id} className="flex flex-col md:flex-row md:items-center gap-3 border border-slate-800 rounded-xl p-4">
+                  <div key={id} className="flex flex-col md:flex-row md:items-center gap-3 border border-slate-200 rounded-xl p-4">
                     <div className="flex-1">
-                      <div className="font-semibold text-white">{name}</div>
-                      <div className="text-sm text-slate-300 mt-1">
+                      <div className="font-semibold text-slate-900">{name}</div>
+                      <div className="text-sm text-slate-600 mt-1">
                         {priceCents !== undefined ? formatMoneyCents(priceCents) : "—"} •{" "}
                         {remaining !== undefined ? `${remaining} left` : "Availability unknown"}
                       </div>
@@ -152,7 +152,7 @@ export function EventDetailsPage() {
 
                     <div className="flex items-center gap-2">
                       <button className="secondary" onClick={() => updateQuantity(id, Math.max(0, (quantities[id] ?? 0) - 1))}>−</button>
-                      <div className="w-10 text-center">{quantities[id] ?? 0}</div>
+                      <div className="w-10 text-center text-slate-900">{quantities[id] ?? 0}</div>
                       <button className="secondary" onClick={() => updateQuantity(id, (quantities[id] ?? 0) + 1)}>+</button>
                     </div>
                   </div>
@@ -165,8 +165,8 @@ export function EventDetailsPage() {
             <button className="primary" onClick={buyTickets} disabled={isBuying || isPastEvent}>
               {isBuying ? "Purchasing..." : isPastEvent ? "Event has ended" : user ? "Buy tickets" : "Login to buy"}
             </button>
-            {isPastEvent && <div className="text-slate-300">Ticket purchases are closed for past events.</div>}
-            {purchaseMessage && <div className="text-slate-200">{purchaseMessage}</div>}
+            {isPastEvent && <div className="text-slate-600">Ticket purchases are closed for past events.</div>}
+            {purchaseMessage && <div className="text-slate-700">{purchaseMessage}</div>}
           </div>
         </div>
       )}

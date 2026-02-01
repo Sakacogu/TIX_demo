@@ -33,23 +33,23 @@ export function RegisterPage() {
   return (
     <div className="max-w-md mx-auto space-y-4">
       <div className="card">
-        <div className="text-2xl font-bold text-white">Register</div>
-        <div className="mt-2 text-sm text-slate-300">Create an account to buy tickets and manage bookings.</div>
+        <div className="text-2xl font-bold text-slate-900">Register</div>
+        <div className="mt-2 text-sm text-slate-600">Create an account to buy tickets and manage bookings.</div>
       </div>
 
       {hasError && <ErrorBanner error={error} />}
 
       <form onSubmit={onSubmit} className="card space-y-3">
         <div>
-          <label className="text-xs text-slate-300">Full name</label>
+          <label className="text-xs text-slate-600">Full name</label>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} />
         </div>
         <div>
-          <label className="text-xs text-slate-300">Email</label>
+          <label className="text-xs text-slate-600">Email</label>
           <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         </div>
         <div>
-          <label className="text-xs text-slate-300">Password</label>
+          <label className="text-xs text-slate-600">Password</label>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
 
@@ -57,9 +57,9 @@ export function RegisterPage() {
           {isSubmitting ? "Creating account..." : "Register"}
         </button>
 
-        {message && <div className="text-sm text-slate-200">{message}</div>}
+        {message && <div className="text-sm text-slate-700">{message}</div>}
 
-        <div className="text-sm text-slate-300">
+        <div className="text-sm text-slate-600">
           Already have an account? <Link to="/login">Login</Link>
         </div>
       </form>

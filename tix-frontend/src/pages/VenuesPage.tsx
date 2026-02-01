@@ -31,8 +31,8 @@ export function VenuesPage() {
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="text-2xl font-bold text-white">Venues</div>
-        <div className="mt-2 text-sm text-slate-300">Browse venues and see their upcoming events.</div>
+        <div className="text-2xl font-bold text-slate-900">Venues</div>
+        <div className="mt-2 text-sm text-slate-600">Browse venues and see their upcoming events.</div>
       </div>
 
       {hasError && <ErrorBanner error={error} />}
@@ -48,8 +48,8 @@ export function VenuesPage() {
             return (
               <div key={id} className="card flex items-center gap-3">
                 <div className="flex-1">
-                  <div className="font-semibold text-white">{name}</div>
-                  <div className="text-sm text-slate-300 mt-1">{city}</div>
+                  <div className="font-semibold text-slate-900">{name}</div>
+                  <div className="text-sm text-slate-600 mt-1">{city}</div>
                 </div>
                 <Link to={`/venues/${id}`} className="primary inline-flex items-center justify-center">
                   View

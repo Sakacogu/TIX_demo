@@ -90,7 +90,7 @@ export function EventsPage() {
     return firstDefined(asString(category.id), asString(category.categoryId)) ?? "";
   }
 
-  function getVenueLabel(venue: any) {
+  function getVenueFilterLabel(venue: any) {
     return firstDefined(asString(venue.name), asString(venue.title)) ?? "Venue";
   }
 
@@ -101,15 +101,16 @@ export function EventsPage() {
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="text-2xl font-bold text-white">Browse events</div>
-        <div className="mt-2 text-slate-300 text-sm">
+        <div className="text-2xl font-bold text-slate-900">Browse events</div>
+        <div className="mt-2 text-slate-600 text-sm">
           Filter and sort upcoming events. This frontend is intentionally simple and matches your API use-cases.
         </div>
 
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-6 gap-3">
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-7 gap-3">
           <div className="md:col-span-2">
-            <label className="text-xs text-slate-300">City</label>
+            <label className="text-xs text-slate-600">City</label>
             <input
+              className="w-full"
               value={params.city}
               onChange={(e) => {
                 searchParams.set("city", e.target.value);
@@ -120,8 +121,9 @@ export function EventsPage() {
           </div>
 
           <div>
-            <label className="text-xs text-slate-300">Category</label>
+            <label className="text-xs text-slate-600">Category</label>
             <select
+              className="w-full"
               value={params.categoryId}
               onChange={(e) => {
                 searchParams.set("categoryId", e.target.value);
@@ -141,8 +143,9 @@ export function EventsPage() {
           </div>
 
           <div>
-            <label className="text-xs text-slate-300">Venue</label>
+            <label className="text-xs text-slate-600">Venue</label>
             <select
+              className="w-full"
               value={params.venueId}
               onChange={(e) => {
                 searchParams.set("venueId", e.target.value);
@@ -153,8 +156,8 @@ export function EventsPage() {
               {venues.map((venue) => {
                 const id = getVenueId(venue);
                 return (
-                  <option key={id || getVenueLabel(venue)} value={id}>
-                    {getVenueLabel(venue)}
+                  <option key={id || getVenueFilterLabel(venue)} value={id}>
+                    {getVenueFilterLabel(venue)}
                   </option>
                 );
               })}
@@ -162,8 +165,9 @@ export function EventsPage() {
           </div>
 
           <div>
-            <label className="text-xs text-slate-300">Sort</label>
+            <label className="text-xs text-slate-600">Sort</label>
             <select
+              className="w-full"
               value={params.sort}
               onChange={(e) => {
                 searchParams.set("sort", e.target.value);
@@ -177,8 +181,9 @@ export function EventsPage() {
           </div>
 
           <div>
-            <label className="text-xs text-slate-300">From</label>
+            <label className="text-xs text-slate-600">From</label>
             <input
+              className="w-full"
               value={params.dateFrom}
               onChange={(e) => {
                 searchParams.set("dateFrom", e.target.value);
@@ -188,9 +193,10 @@ export function EventsPage() {
             />
           </div>
 
-          <div className="md:col-span-2">
-            <label className="text-xs text-slate-300">To</label>
+          <div>
+            <label className="text-xs text-slate-600">To</label>
             <input
+              className="w-full"
               value={params.dateTo}
               onChange={(e) => {
                 searchParams.set("dateTo", e.target.value);
@@ -210,7 +216,7 @@ export function EventsPage() {
           {events.length === 0 ? (
             <div className="card">
               <div className="font-semibold">No events found</div>
-              <div className="mt-1 text-sm text-slate-300">Try changing your filters.</div>
+              <div className="mt-1 text-sm text-slate-600">Try changing your filters.</div>
             </div>
           ) : (
             events.map((event) => {
@@ -223,8 +229,8 @@ export function EventsPage() {
               return (
                 <div key={id} className="card flex flex-col md:flex-row md:items-center gap-3">
                   <div className="flex-1">
-                    <div className="text-lg font-semibold text-white">{title}</div>
-                    <div className="mt-1 text-sm text-slate-300">{venue}</div>
+                    <div className="text-lg font-semibold text-slate-900">{title}</div>
+                    <div className="mt-1 text-sm text-slate-600">{venue}</div>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <span className="badge">🗓 {formatDateTime(startsAt)}</span>
                       {fromPrice !== undefined && <span className="badge">from {formatMoneyCents(fromPrice)}</span>}
