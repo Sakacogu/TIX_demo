@@ -59,8 +59,14 @@ async function request<T>(method: HttpMethod, path: string, body?: unknown, quer
 export const api = {
   health: () => request<{ ok: boolean }>("GET", "/health"),
   listCategories: () => request<any>("GET", "/categories"),
-  listEvents: (params: { categoryId?: string; city?: string; venueId?: string; dateFrom?: string; dateTo?: string; sort?: string }) =>
-    request<any>("GET", "/events", undefined, params),
+  listEvents: (params: {
+    categoryId?: string;
+    city?: string;
+    venueId?: string;
+    fromDate?: string;
+    toDate?: string;
+    sortBy?: string;
+  }) => request<any>("GET", "/events", undefined, params),
   getEvent: (eventId: string) => request<any>("GET", `/events/${eventId}`),
   listVenues: () => request<any>("GET", "/venues"),
   getVenue: (venueId: string) => request<any>("GET", `/venues/${venueId}`),

@@ -38,11 +38,31 @@ export function EventsPage() {
       categoryId: searchParams.get("categoryId") ?? "",
       city: searchParams.get("city") ?? "",
       venueId: searchParams.get("venueId") ?? "",
-      sort: searchParams.get("sort") ?? "date",
+      sortBy: searchParams.get("sortBy") ?? "date",
       dateFrom: searchParams.get("dateFrom") ?? "",
       dateTo: searchParams.get("dateTo") ?? "",
     };
   }, [searchParams]);
+
+  function updateQueryParam(key: string, value: string) {
+    const nextParams = new URLSearchParams(searchParams);
+    if (value) {
+      nextParams.set(key, value);
+    } else {
+      nextParams.delete(key);
+    }
+    setSearchParams(nextParams);
+  }
+
+  function toIsoStartOfDay(value: string): string | undefined {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+    return new Date(`${value}T00:00:00.000Z`).toISOString();
+  }
+
+  function toIsoEndOfDay(value: string): string | undefined {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+    return new Date(`${value}T23:59:59.999Z`).toISOString();
+  }
 
   useEffect(() => {
     (async () => {
@@ -62,13 +82,14 @@ export function EventsPage() {
       try {
         setIsLoading(true);
         setError(null);
+        const trimmedCity = params.city.trim();
         const result = await api.listEvents({
           categoryId: params.categoryId || undefined,
-          city: params.city || undefined,
+          city: trimmedCity.length >= 2 ? trimmedCity : undefined,
           venueId: params.venueId || undefined,
-          sort: params.sort || undefined,
-          dateFrom: params.dateFrom || undefined,
-          dateTo: params.dateTo || undefined,
+          sortBy: params.sortBy || undefined,
+          fromDate: params.dateFrom ? toIsoStartOfDay(params.dateFrom) : undefined,
+          toDate: params.dateTo ? toIsoEndOfDay(params.dateTo) : undefined,
         });
         setData(result);
       } catch (e) {
@@ -77,7 +98,7 @@ export function EventsPage() {
         setIsLoading(false);
       }
     })();
-  }, [params.categoryId, params.city, params.venueId, params.sort, params.dateFrom, params.dateTo]);
+  }, [params.categoryId, params.city, params.venueId, params.sortBy, params.dateFrom, params.dateTo]);
 
   const events: any[] = data?.events ?? data ?? [];
   const hasError = Boolean(error);
@@ -87,7 +108,10 @@ export function EventsPage() {
   }
 
   function getCategoryId(category: any) {
-    return firstDefined(asString(category.id), asString(category.categoryId)) ?? "";
+    const id = firstDefined(asString(category.id), asString(category.categoryId));
+    if (id) return id;
+    const numericId = firstDefined(category.id, category.categoryId);
+    return typeof numericId === "number" ? String(numericId) : "";
   }
 
   function getVenueFilterLabel(venue: any) {
@@ -95,7 +119,10 @@ export function EventsPage() {
   }
 
   function getVenueId(venue: any) {
-    return firstDefined(asString(venue.id), asString(venue.venueId)) ?? "";
+    const id = firstDefined(asString(venue.id), asString(venue.venueId));
+    if (id) return id;
+    const numericId = firstDefined(venue.id, venue.venueId);
+    return typeof numericId === "number" ? String(numericId) : "";
   }
 
   return (
@@ -103,7 +130,7 @@ export function EventsPage() {
       <div className="card">
         <div className="text-2xl font-bold text-slate-900">Browse events</div>
         <div className="mt-2 text-slate-600 text-sm">
-          Filter and sort upcoming events. This frontend is intentionally simple and matches your API use-cases.
+          Filter and sort upcoming events.
         </div>
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-7 gap-3">
@@ -112,10 +139,7 @@ export function EventsPage() {
             <input
               className="w-full"
               value={params.city}
-              onChange={(e) => {
-                searchParams.set("city", e.target.value);
-                setSearchParams(searchParams);
-              }}
+              onChange={(event) => updateQueryParam("city", event.target.value)}
               placeholder="e.g. Reykjavík"
             />
           </div>
@@ -125,10 +149,7 @@ export function EventsPage() {
             <select
               className="w-full"
               value={params.categoryId}
-              onChange={(e) => {
-                searchParams.set("categoryId", e.target.value);
-                setSearchParams(searchParams);
-              }}
+              onChange={(event) => updateQueryParam("categoryId", event.target.value)}
             >
               <option value="">All</option>
               {categories.map((category) => {
@@ -147,10 +168,7 @@ export function EventsPage() {
             <select
               className="w-full"
               value={params.venueId}
-              onChange={(e) => {
-                searchParams.set("venueId", e.target.value);
-                setSearchParams(searchParams);
-              }}
+              onChange={(event) => updateQueryParam("venueId", event.target.value)}
             >
               <option value="">All</option>
               {venues.map((venue) => {
@@ -168,11 +186,8 @@ export function EventsPage() {
             <label className="text-xs text-slate-600">Sort</label>
             <select
               className="w-full"
-              value={params.sort}
-              onChange={(e) => {
-                searchParams.set("sort", e.target.value);
-                setSearchParams(searchParams);
-              }}
+              value={params.sortBy}
+              onChange={(event) => updateQueryParam("sortBy", event.target.value)}
             >
               <option value="date">Date</option>
               <option value="price">Price</option>
@@ -184,11 +199,9 @@ export function EventsPage() {
             <label className="text-xs text-slate-600">From</label>
             <input
               className="w-full"
+              type="date"
               value={params.dateFrom}
-              onChange={(e) => {
-                searchParams.set("dateFrom", e.target.value);
-                setSearchParams(searchParams);
-              }}
+              onChange={(event) => updateQueryParam("dateFrom", event.target.value)}
               placeholder="YYYY-MM-DD"
             />
           </div>
@@ -197,11 +210,9 @@ export function EventsPage() {
             <label className="text-xs text-slate-600">To</label>
             <input
               className="w-full"
+              type="date"
               value={params.dateTo}
-              onChange={(e) => {
-                searchParams.set("dateTo", e.target.value);
-                setSearchParams(searchParams);
-              }}
+              onChange={(event) => updateQueryParam("dateTo", event.target.value)}
               placeholder="YYYY-MM-DD"
             />
           </div>
@@ -215,8 +226,8 @@ export function EventsPage() {
         <div className="space-y-3">
           {events.length === 0 ? (
             <div className="card">
-              <div className="font-semibold">No events found</div>
-              <div className="mt-1 text-sm text-slate-600">Try changing your filters.</div>
+              <div className="font-semibold text-slate-900">No events found</div>
+              <div className="mt-1 text-sm text-slate-700">Try changing your filters.</div>
             </div>
           ) : (
             events.map((event) => {
